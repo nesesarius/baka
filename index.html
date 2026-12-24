@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>baka.you</title>
+<meta name="description" content="Для тебя есть сообщение.">
+<meta name="theme-color" content="#7fdccb">
+<meta property="og:title" content="Для тебя есть сообщение">
+<meta property="og:description" content="Открой, это важно.">
+<meta property="og:url" content="https://baka.you/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M4 3l9 6h6l9-6v16a12 11 0 0 1-24 0z' fill='%23ff9b54' stroke='%232a1636' stroke-width='2' stroke-linejoin='round'/%3E%3Ccircle cx='11' cy='18' r='2' fill='%232a1636'/%3E%3Cpath d='M18 18q3-3 5 0' stroke='%232a1636' stroke-width='2' fill='none'/%3E%3C/svg%3E">
+<style>
+:root{--ink:#2a1636;--mint:#7fdccb;--mint2:#a4eadc;--red:#ff3355;--paper:#fffaf2;--hair:#ff9b54}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;background:var(--mint)}
+body{color:var(--ink);font-family:"Arial Rounded MT Bold","Trebuchet MS","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;font-weight:700;line-height:1.3;overflow-x:hidden;-webkit-tap-highlight-color:transparent}
+svg{display:block}
+
+/* лучи на фоне */
+.rays{position:fixed;top:50%;left:50%;width:300vmax;height:300vmax;margin:-150vmax 0 0 -150vmax;background:var(--mint);background:repeating-conic-gradient(var(--mint) 0 10deg,var(--mint2) 10deg 20deg);animation:spin 90s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* переключатели реплик */
+.r{position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;pointer-events:none}
+
+main{position:relative;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;
+padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(20px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+.word{width:min(74vw,46vh,360px);animation:slam .45s 3.3s cubic-bezier(.2,1.6,.4,1) both}
+.word svg,.girl svg{width:100%;height:auto;overflow:visible}
+@keyframes slam{from{transform:scale(3) rotate(-14deg);opacity:0}to{transform:none;opacity:1}}
+.girl{width:min(76vw,44vh,400px);margin-top:4px;animation:pop .5s 3.05s cubic-bezier(.2,1.5,.4,1) both}
+@keyframes pop{from{transform:translateY(60%) scale(.7);opacity:0}to{transform:none;opacity:1}}
+.panel{position:relative;width:min(100%,400px);margin-top:-14px;text-align:center;animation:pop .4s 3.7s both}
+.bubble{position:relative;background:var(--paper);border:4px solid var(--ink);border-radius:22px;padding:16px 18px;font-size:19px;min-height:88px;display:flex;align-items:center;justify-content:center}
+.bubble::before{content:"";position:absolute;top:-13px;left:50%;width:20px;height:20px;margin-left:-10px;background:var(--paper);border:solid var(--ink);border-width:4px 0 0 4px;transform:rotate(45deg)}
+.say,.btn{display:none}
+.btn{margin:14px auto 0;padding:14px 26px;min-height:52px;background:var(--red);color:#fff;font:inherit;font-size:19px;text-decoration:none;border:4px solid var(--ink);border-radius:999px;box-shadow:0 5px 0 var(--ink);cursor:pointer;-webkit-user-select:none;user-select:none}
+.btn:active{transform:translateY(5px);box-shadow:none}
+#s0:checked~main .s0,#s1:checked~main .s1,#s2:checked~main .s2,#s3:checked~main .s3,#s4:checked~main .s4{display:inline-block}
+.r:focus-visible~main .btn{outline:4px solid #fff;outline-offset:3px}
+
+/* персонаж */
+.girl .f{display:none}
+#s0:checked~main .f-wink,#s1:checked~main .f-wink,#s2:checked~main .f-mad,#s3:checked~main .f-mad,#s4:checked~main .f-love{display:inline}
+#s2:checked~main .vein,#s3:checked~main .vein{display:inline;animation:throb .5s infinite alternate}
+.vein{display:none;transform-origin:318px 92px}
+@keyframes throb{to{transform:scale(1.25)}}
+#s4:checked~main .hearts{display:inline}
+.hearts{display:none}
+.hearts path{animation:float 1.6s infinite ease-out}
+.hearts path:nth-child(2){animation-delay:.5s}.hearts path:nth-child(3){animation-delay:1s}
+@keyframes float{from{transform:translateY(20px);opacity:0}40%{opacity:1}to{transform:translateY(-40px);opacity:0}}
+.earL{transform-origin:125px 120px;animation:ear 3.5s infinite}
+.earR{transform-origin:275px 120px;animation:ear 3.5s .12s infinite}
+@keyframes ear{0%,86%,94%,100%{transform:none}90%{transform:rotate(-9deg)}97%{transform:rotate(6deg)}}
+.tail{transform-origin:300px 420px;animation:tail 1.8s infinite ease-in-out alternate}
+@keyframes tail{from{transform:rotate(-6deg)}to{transform:rotate(9deg)}}
+.paw{transform-origin:92px 420px;animation:paw 1.1s infinite ease-in-out alternate}
+@keyframes paw{from{transform:rotate(-5deg)}to{transform:rotate(7deg)}}
+
+/* загрузка: без поддержки анимаций её просто не видно */
+.load{position:fixed;top:0;right:0;bottom:0;left:0;z-index:5;background:var(--paper);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;visibility:hidden;animation:gone 3.1s both}
+@keyframes gone{0%,99%{visibility:visible}100%{visibility:hidden}}
+.load .foot{width:64px;animation:hop .4s infinite alternate ease-out}
+@keyframes hop{to{transform:translateY(-12px)}}
+.steps{position:relative;width:100%;height:32px;margin:20px 0 14px;text-align:center;font-size:19px}
+.steps span{position:absolute;left:0;right:0;opacity:0;animation:step 3.1s both}
+.steps .a{animation-name:sa}.steps .b{animation-name:sb}.steps .c{animation-name:sc}
+@keyframes sa{0%,34%{opacity:1}35%,100%{opacity:0}}
+@keyframes sb{0%,34%{opacity:0}35%,69%{opacity:1}70%,100%{opacity:0}}
+@keyframes sc{0%,69%{opacity:0}70%,100%{opacity:1}}
+.bar{width:min(78vw,300px);height:24px;border:4px solid var(--ink);border-radius:99px;overflow:hidden;background:#fff}
+.bar i{display:block;height:100%;background:var(--red);transform-origin:0 0;animation:fill 2.7s both}
+@keyframes fill{0%{transform:scaleX(0)}30%{transform:scaleX(.4)}50%{transform:scaleX(.45)}75%{transform:scaleX(.99)}100%{transform:scaleX(.99)}}
+
+/* альбомная ориентация и десктоп */
+@media (min-aspect-ratio:1/1){
+main{display:grid;grid-template-columns:auto minmax(0,400px);grid-template-rows:auto auto;column-gap:min(5vw,64px);row-gap:22px;justify-content:center;align-content:center}
+.girl{grid-row:1/3;grid-column:1;width:min(44vw,82vh,560px);margin:0}
+.word{grid-column:2;align-self:end;width:min(36vw,46vh,360px);justify-self:center}
+.panel{grid-column:2;margin:0;align-self:start}
+.bubble::before{top:50%;left:-13px;margin:-10px 0 0;border-width:0 0 4px 4px}
+}
+@media (max-height:430px){.bubble{min-height:66px;padding:8px 14px;font-size:16px}.btn{margin-top:8px;padding:7px 20px;min-height:44px;font-size:16px}main{row-gap:10px}}
+@media (max-height:640px) and (max-aspect-ratio:1/1){.word{width:min(52vw,30vh)}.girl{width:min(66vw,42vh)}.bubble{font-size:17px;padding:12px 14px;min-height:72px}.btn{font-size:17px;padding:10px 22px;min-height:46px}}
+@media (prefers-reduced-motion:reduce){.rays,.earL,.earR,.tail,.paw,.vein,.foot{animation:none!important}.word,.girl,.panel{animation-name:fade}.hearts path{animation:none}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+</style>
+</head>
+<body>
+<div class="rays" aria-hidden="true"></div>
+
+<input class="r" autocomplete="off" type="radio" name="s" id="s0" aria-label="Вердикт" checked>
+<input class="r" autocomplete="off" type="radio" name="s" id="s1" aria-label="Я не бака">
+<input class="r" autocomplete="off" type="radio" name="s" id="s2" aria-label="Точно не бака">
+<input class="r" autocomplete="off" type="radio" name="s" id="s3" aria-label="Позовите старшую">
+<input class="r" autocomplete="off" type="radio" name="s" id="s4" aria-label="Ладно, я бака">
+
+<main>
+<h1 class="word">
+<svg viewBox="0 0 330 226" role="img" aria-label="Baka, you!">
+<defs><g id="w" fill="none" stroke-linejoin="round" stroke-linecap="round" transform="rotate(-4 165 113)">
+<path d="M28 20V96H62L76 84V68L62 56H28M28 20H58L70 30V46L60 56"/>
+<path d="M102 96L128 20L154 96M112 74H144"/>
+<path d="M182 20V96M226 20L184 60L228 96"/>
+<path d="M250 96L276 20L302 96M260 74H292"/>
+<path d="M50 132L76 168L102 132M76 168V206"/>
+<path d="M140 132H164L178 146V192L164 206H140L126 192V146Z"/>
+<path d="M206 132V192L220 206H242L256 192V132"/>
+<path d="M288 132V178M288 205V206"/></g></defs>
+<use href="#w" stroke="#2a1636" stroke-width="34" transform="translate(0 6)"/>
+<use href="#w" stroke="#fffaf2" stroke-width="24"/>
+<use href="#w" stroke="#ff3355" stroke-width="14"/>
+</svg>
+</h1>
+
+<div class="girl">
+<svg viewBox="0 0 400 440" role="img" aria-label="Кошкодевочка в форме мейд-кафе подмигивает и машет лапкой" stroke="#2a1636" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+<!-- хвост -->
+<g class="tail" fill="none"><path d="M296 424C372 420 384 350 350 312C338 296 350 276 366 284" stroke-width="34"/><path d="M296 424C372 420 384 350 350 312C338 296 350 276 366 284" stroke="#ff9b54" stroke-width="22"/><path d="M357 283Q362 281 366 284" stroke="#fffaf2" stroke-width="22"/></g>
+<!-- волосы сзади -->
+<path d="M200 66C104 66 76 140 82 214C86 268 70 310 54 340C84 344 102 334 112 322C112 346 104 366 96 380C140 380 262 380 304 380C296 366 288 346 288 322C298 334 316 344 346 340C330 310 314 268 318 214C324 140 296 66 200 66Z" fill="#e87a35"/>
+<!-- ушки -->
+<g class="earL"><path d="M92 146C80 96 82 52 92 24C128 38 158 64 174 92Z" fill="#ff9b54"/><path d="M106 116C100 90 100 70 104 54C124 64 140 78 150 92Z" fill="#ffc2c9" stroke="none"/></g>
+<g class="earR"><path d="M308 146C320 96 318 52 308 24C272 38 242 64 226 92Z" fill="#ff9b54"/><path d="M294 116C300 90 300 70 296 54C276 64 260 78 250 92Z" fill="#ffc2c9" stroke="none"/></g>
+<!-- тело и форма -->
+<path d="M178 280H222V330H178Z" fill="#ffdcc4"/>
+<path d="M88 440C90 366 124 334 172 326Q200 348 228 326C276 334 310 366 312 440Z" fill="#45305c"/>
+<path d="M138 440C138 392 150 366 166 352H234C250 366 262 392 262 440Z" fill="#fffaf2"/>
+<path d="M166 352C146 350 126 366 120 388C132 384 138 388 142 396C148 386 156 384 164 386M234 352C254 350 274 366 280 388C268 384 262 388 258 396C252 386 244 384 236 386" fill="#fffaf2"/>
+<path d="M200 344L158 322V366ZM200 344L242 322V366Z" fill="#ff3355"/><circle cx="200" cy="345" r="11" fill="#ffd34e"/>
+<!-- лицо -->
+<path d="M200 98C262 98 290 144 286 200C283 252 244 296 200 302C156 296 117 252 114 200C110 144 138 98 200 98Z" fill="#ffe6d3"/>
+<g stroke="none" fill="#ff9aa5"><ellipse cx="142" cy="242" rx="18" ry="9"/><ellipse cx="258" cy="242" rx="18" ry="9"/></g>
+
+<!-- подмигивает -->
+<g class="f f-wink">
+<path d="M132 206Q132 172 158 172Q182 172 182 206Q182 232 158 232Q132 232 132 206Z" fill="#1fa58f" stroke-width="4"/><path d="M127 190Q138 168 160 169Q180 170 186 188" fill="none" stroke-width="8"/><ellipse cx="158" cy="208" rx="10" ry="16" fill="#2a1636" stroke="none"/><circle cx="149" cy="192" r="8" fill="#fff" stroke="none"/><circle cx="167" cy="218" r="4" fill="#fff" stroke="none"/>
+<path d="M216 208Q240 186 268 206M268 206L276 198M263 200L268 190" fill="none" stroke-width="7"/>
+<path d="M136 156Q156 146 176 154M224 158Q246 148 264 160" fill="none" stroke-width="5"/>
+<path d="M178 252Q190 262 200 252Q210 262 224 250Q222 280 201 280Q182 278 178 252Z" fill="#c9304f" stroke-width="5"/><path d="M208 258L214 269L219 255Z" fill="#fff" stroke-width="2"/>
+</g>
+<!-- злится -->
+<g class="f f-mad">
+<path d="M130 196L184 206Q184 232 158 232Q132 232 130 196ZM270 196L216 206Q216 232 242 232Q268 232 270 196Z" fill="#1fa58f" stroke-width="4"/><path d="M126 192L186 206M274 192L214 206" stroke-width="8"/><ellipse cx="160" cy="216" rx="8" ry="11" fill="#2a1636" stroke="none"/><ellipse cx="240" cy="216" rx="8" ry="11" fill="#2a1636" stroke="none"/><circle cx="153" cy="212" r="5" fill="#fff" stroke="none"/><circle cx="233" cy="212" r="5" fill="#fff" stroke="none"/>
+<path d="M136 164L180 180M264 164L220 180" stroke-width="7"/>
+<path d="M176 276Q178 250 200 250Q222 250 224 276Q200 268 176 276Z" fill="#c9304f" stroke-width="5"/><path d="M184 257L189 268L195 253Z" fill="#fff" stroke-width="2"/>
+</g>
+<!-- смущена -->
+<g class="f f-love">
+<path d="M130 212Q156 180 184 212M216 212Q244 180 270 212" fill="none" stroke-width="8"/>
+<path d="M138 164Q156 156 174 166M226 166Q244 156 262 164" fill="none" stroke-width="5"/>
+<path d="M130 236l-6 14M144 236l-6 14M158 236l-6 14M248 236l-6 14M262 236l-6 14M276 236l-6 14" stroke="#ff3355" stroke-width="4"/>
+<path d="M182 258Q191 270 200 258Q209 270 218 258" fill="none" stroke-width="6"/>
+</g>
+
+<!-- чёлка и чепчик -->
+<path d="M106 226C92 130 132 82 200 82C268 82 308 130 294 226C284 206 278 186 274 164C262 172 250 172 240 164C232 156 226 144 222 130C214 156 200 172 180 180C184 166 184 152 182 138C170 160 152 174 132 180C122 194 114 210 106 226Z" fill="#ff9b54"/>
+<path d="M150 106Q170 94 196 93" fill="none" stroke="#ffd0a6" stroke-width="7"/>
+<path d="M134 104C128 84 142 76 152 82C154 64 174 62 180 72C186 56 214 56 220 72C226 62 246 64 248 82C258 76 272 84 266 104Q200 66 134 104Z" fill="#fffaf2"/>
+<!-- лапка -->
+<g class="paw"><path d="M104 440C106 408 100 384 94 366L58 374C58 404 62 424 68 440Z" fill="#45305c"/><path d="M52 372Q76 384 100 362" fill="none" stroke-width="22"/><path d="M52 372Q76 384 100 362" fill="none" stroke="#fffaf2" stroke-width="11"/><path d="M42 336C34 306 52 288 74 288C98 286 114 304 110 332C106 358 88 366 74 366C58 366 46 356 42 336Z" fill="#ffb47d"/><g fill="#ff6f86" stroke="none"><path d="M76 324C90 324 96 336 92 344C88 351 82 346 76 346C70 346 64 351 60 344C56 336 62 324 76 324Z"/><circle cx="56" cy="319" r="6.500"/><circle cx="69" cy="308" r="6.500"/><circle cx="84" cy="308" r="6.500"/><circle cx="97" cy="319" r="6.500"/></g></g>
+<!-- эмоции -->
+<g class="vein" fill="none" stroke="#ff3355" stroke-width="8"><path d="M312 70Q314 86 298 88M324 70Q322 86 338 88M312 114Q314 98 298 96M324 114Q322 98 338 96"/></g>
+<g class="hearts" fill="#ff3355" stroke-width="4"><path d="M330 150c-22-15-19-32-8-32 5 0 8 4 8 7 0-3 3-7 8-7 11 0 14 17-8 32z"/><path d="M62 130c-22-15-19-32-8-32 5 0 8 4 8 7 0-3 3-7 8-7 11 0 14 17-8 32z"/><path d="M352 220c-22-15-19-32-8-32 5 0 8 4 8 7 0-3 3-7 8-7 11 0 14 17-8 32z"/></g>
+</svg>
+</div>
+
+<div class="panel">
+<div class="bubble" aria-live="polite">
+<p class="say s0">Проверка окончена, хозяин. Ты&nbsp;бака&nbsp;на&nbsp;100%.</p>
+<p class="say s1">Именно так и сказал бы настоящий бака~</p>
+<p class="say s2">Anta baka?! Уже&nbsp;146%, хватит&nbsp;спорить!</p>
+<p class="say s3">Старшая тут я. И&nbsp;она говорит: БАКА!</p>
+<p class="say s4">Н-не то чтобы ты мне нравился… Мой&nbsp;любимый бака.</p>
+</div>
+<label class="btn s0" for="s1">Я не бака!</label>
+<label class="btn s1" for="s2">Да точно не бака!</label>
+<label class="btn s2" for="s3">Позовите старшую!</label>
+<label class="btn s3" for="s4">Ладно, я бака</label>
+<a class="btn s4" href="index.html">Перепроверить</a>
+</div>
+</main>
+
+<div class="load" aria-hidden="true">
+<svg class="foot" viewBox="0 0 64 60" fill="#ff3355"><path d="M32 26c14 0 24 14 19 25-4 8-12 3-19 3s-15 5-19-3c-5-11 5-25 19-25z"/><ellipse cx="9" cy="25" rx="7" ry="9"/><ellipse cx="23" cy="11" rx="7" ry="10"/><ellipse cx="41" cy="11" rx="7" ry="10"/><ellipse cx="55" cy="25" rx="7" ry="9"/></svg>
+<div class="steps"><span class="a">Загружаем страницу…</span><span class="b">Изучаем посетителя…</span><span class="c">Ой. Всё понятно…</span></div>
+<div class="bar"><i></i></div>
+</div>
+</body>
+</html>
